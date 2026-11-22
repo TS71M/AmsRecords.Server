@@ -78,8 +78,9 @@ public static class ProcurementExtensions
             PreferredProductSupplierPubId: line.PreferredProductSupplier?.PubId,
             PreferredSupplierName: line.PreferredProductSupplier?.Supplier?.SupNam ?? string.Empty,
             Quantity: line.Quantity,
-            QuantityLabel: $"{line.Quantity.ToString(ProcurementQuantityFormat.Display)} {(line.Product.UniWeiPack?.UnitShort ?? string.Empty)}",
-            Notes: line.Notes
+            QuantityLabel: $"{line.Quantity.ToString(ProcurementQuantityFormat.Display)} {ProcurementReceivingPolicy.DisplayQuantityUnit(line.PackUnitLabelSnapshot ?? line.Product.UniWeiPack?.UnitShort)}".TrimEnd(),
+            Notes: line.Notes,
+            PackUnitLabelSnapshot: line.PackUnitLabelSnapshot
         );
 
     public static PurchaseRequisitionListDto ToListDto(this PurchaseRequisition requisition)

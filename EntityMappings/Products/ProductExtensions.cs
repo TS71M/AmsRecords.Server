@@ -1,3 +1,4 @@
+using Lib.Utilities;
 using static AmsRecords.Products.ProductsDtos;
 
 namespace AmsRecords.Products;
@@ -15,15 +16,8 @@ public static class ProductExtensions
         var ibuPubId = product.Ibu?.PubId ?? Guid.Empty;
         var accountName = product.Account?.AccDes ?? string.Empty;
         var productTypeName = product.ProductType?.ProductTypeName ?? string.Empty;
-        var packUnitLabel = product.UniWeiPack?.UnitShort ?? string.Empty;
-        var pack = product.Pack.ToString("0.######");
-        var price = product.Price.ToString("0.######");
-        var packSize = string.IsNullOrWhiteSpace(packUnitLabel)
-            ? pack
-            : $"{pack} {packUnitLabel}";
-        var pricePerUnit = string.IsNullOrWhiteSpace(packUnitLabel)
-            ? price
-            : $"{price}/{packUnitLabel}";
+        var (packSize, pricePerUnit) = CataloguePackLabels(product.Pack, product.Price,
+            product.UniWeiPack?.UnitShort, product.UniWeiPack?.UnitType?.UnitTypeName);
 
         return new(
             PubId: product.PubId,
@@ -40,6 +34,16 @@ public static class ProductExtensions
         );
     }
 
+    public static (string PackSize, string PricePerUnit) CataloguePackLabels(decimal pack, decimal price, string? symbol, string? type)
+    {
+        var label = AgronomyUnitCatalog.DisplayStoredSymbol(symbol, type);
+        return string.IsNullOrWhiteSpace(label)
+            ? ($"{pack:0.######}", $"{price:0.######}")
+            : ($"{pack:0.######} {label}", $"{price:0.######}/{label}");
+    }
+
+    static string Display(Unit? unit) => AgronomyUnitCatalog.DisplayStoredSymbol(unit?.UnitShort, unit?.UnitType?.UnitTypeName);
+
     public static ProductFormDto ToFormDto(this Product product)
     {
         var ibuPubId = product.Ibu?.PubId ?? Guid.Empty;
@@ -50,9 +54,9 @@ public static class ProductExtensions
         var unitWeightPubId = product.UniWei?.PubId ?? Guid.Empty;
         var unitSurfacePubId = product.UniSur?.PubId ?? Guid.Empty;
         var unitPackPubId = product.UniWeiPack?.PubId ?? Guid.Empty;
-        var unitWeightLabel = product.UniWei?.UnitShort ?? string.Empty;
-        var unitSurfaceLabel = product.UniSur?.UnitShort ?? string.Empty;
-        var unitPackLabel = product.UniWeiPack?.UnitShort ?? string.Empty;
+        var unitWeightLabel = Display(product.UniWei);
+        var unitSurfaceLabel = Display(product.UniSur);
+        var unitPackLabel = Display(product.UniWeiPack);
 
         return new(
             PubId: product.PubId,
@@ -192,7 +196,9 @@ public static class ProductExtensions
             ProductActive: productSupplier.Product.Active,
             ProductFieldPubId: productSupplier.Product.Field?.PubId,
             ProductAllowedFieldPubIds: AllowedFields(productSupplier.Product).Select(f => f.PubId).ToArray(),
-            SupplierFieldPubId: productSupplier.Supplier.Field?.PubId
+            SupplierFieldPubId: productSupplier.Supplier.Field?.PubId,
+            TermsUnitLabelSnapshot: productSupplier.TermsUnitLabelSnapshot,
+            CurrentPackUnitLabel: productSupplier.Product.UniWeiPack?.UnitShort
         );
 
     static ProductAllowedFieldDto[] AllowedFields(Product product)
