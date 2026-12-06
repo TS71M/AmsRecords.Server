@@ -113,7 +113,8 @@ public static class ProductExtensions
                     Image: x.Image))
                 .ToList(),
             DensityKgPerL: product.DensityKgPerL,
-            AllowedFields: AllowedFields(product)
+            AllowedFields: AllowedFields(product),
+            Handling: new(product.PhysicalForm, product.ApplicationMethod)
         );
     }
 

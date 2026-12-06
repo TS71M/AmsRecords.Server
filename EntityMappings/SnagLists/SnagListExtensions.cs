@@ -32,7 +32,7 @@ public static class SnagListExtensions
             CompletionDurationMinutes: snag.CompletionDurationMinutes,
             AcceptDate: snag.AcceptDate,
             ReactionTimeText: snag.ReactionTimeTxt,
-            ExecutionTimeText: snag.ExecutionTimeTxt,
+            ExecutionTimeText: ExecutionDuration(snag.Completed, snag.CompletionDurationMinutes, snag.ExecutionTimeTxt),
             SolvingTimeText: snag.SolvingTimeTXt,
             CanEdit: canEdit,
             CanEditAllValues: canEditAllValues,
